@@ -1,0 +1,40 @@
+{
+  "departments": [
+    {"name": "내과", "description": "감기, 소화기, 만성질환 진료"},
+    {"name": "정형외과", "description": "관절, 근골격계 질환 진료"},
+    {"name": "소아청소년과", "description": "소아 및 청소년 진료"},
+    {"name": "피부과", "description": "피부 질환 진료"},
+    {"name": "이비인후과", "description": "귀, 코, 목 질환 진료"}
+  ],
+  "doctors": [
+    {"dept": "내과", "name": "김가온", "avg_consult_min": 12, "weekdays": [0, 1, 2, 3, 4], "windows": [["09:00", "12:00"], ["14:00", "17:30"]]},
+    {"dept": "내과", "name": "이서준", "avg_consult_min": 15, "weekdays": [0, 2, 4], "windows": [["09:30", "12:30"], ["14:00", "18:00"]]},
+    {"dept": "정형외과", "name": "박하늘", "avg_consult_min": 10, "weekdays": [0, 1, 2, 3, 4], "windows": [["09:00", "12:00"], ["13:30", "17:00"]]},
+    {"dept": "정형외과", "name": "최도윤", "avg_consult_min": 15, "weekdays": [1, 3, 5], "windows": [["09:00", "13:00"]]},
+    {"dept": "소아청소년과", "name": "정나래", "avg_consult_min": 10, "weekdays": [0, 1, 2, 3, 4, 5], "windows": [["09:00", "12:00"], ["14:00", "17:00"]]},
+    {"dept": "피부과", "name": "한소율", "avg_consult_min": 10, "weekdays": [0, 1, 3, 4], "windows": [["10:00", "12:30"], ["14:00", "18:00"]]},
+    {"dept": "이비인후과", "name": "오지후", "avg_consult_min": 8, "weekdays": [0, 1, 2, 3, 4], "windows": [["09:00", "12:00"], ["14:00", "17:00"]]}
+  ],
+  "patients": [
+    {"name": "강민준", "birth_date": "1985-03-12"},
+    {"name": "윤서연", "birth_date": "1992-07-21"},
+    {"name": "장하준", "birth_date": "2018-11-05"},
+    {"name": "임지아", "birth_date": "1978-01-30"},
+    {"name": "송현우", "birth_date": "1969-09-14"},
+    {"name": "배수아", "birth_date": "2015-04-02"},
+    {"name": "홍준서", "birth_date": "1990-12-25"},
+    {"name": "문채원", "birth_date": "1983-06-18"},
+    {"name": "신우진", "birth_date": "1974-08-09"},
+    {"name": "권예린", "birth_date": "2001-02-27"},
+    {"name": "조시우", "birth_date": "1995-10-11"},
+    {"name": "남지민", "birth_date": "1988-05-03"},
+    {"name": "유도현", "birth_date": "2012-03-19"},
+    {"name": "안소희", "birth_date": "1966-12-08"},
+    {"name": "황태양", "birth_date": "1999-07-07"},
+    {"name": "노은서", "birth_date": "1981-11-22"},
+    {"name": "하건우", "birth_date": "2020-01-15"},
+    {"name": "전유나", "birth_date": "1972-04-28"},
+    {"name": "심재원", "birth_date": "1987-09-30"},
+    {"name": "곽나은", "birth_date": "1994-08-16"}
+  ]
+}
