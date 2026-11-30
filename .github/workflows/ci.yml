@@ -1,0 +1,44 @@
+name: Python CLI and SQLite CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m compileall -q main.py src tests
+      - run: python -m unittest discover -s tests -v
+      - name: Real CLI and SQLite integrity smoke
+        run: |
+          mkdir -p ci-output
+          python main.py --help > ci-output/help.txt
+          python main.py --db "$RUNNER_TEMP/smoke.db" seed | tee ci-output/seed.txt
+          python main.py --db "$RUNNER_TEMP/smoke.db" queue 3 | tee ci-output/demo.txt
+          python - <<'PY' | tee ci-output/schema-check.txt
+          import sqlite3, os
+          from pathlib import Path
+          db=Path(os.environ["RUNNER_TEMP"])/"smoke.db"
+          assert db.is_file(), "smoke database was not created"
+          with sqlite3.connect(db) as conn:
+              assert conn.execute("PRAGMA integrity_check").fetchone()==("ok",)
+              assert not conn.execute("PRAGMA foreign_key_check").fetchall()
+              for name, sql in conn.execute("SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"):
+                  print(name, sql)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cli-smoke-python-${{ matrix.python }}
+          path: ci-output/
