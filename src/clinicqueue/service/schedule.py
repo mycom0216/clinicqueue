@@ -147,6 +147,7 @@ def _require_doctor(conn: sqlite3.Connection, doctor_id: int,
     return row
 
 
+# 근무 구간으로부터 슬롯 시작 시각을 생성한다. 근무 시간이 존재해도 휴진, 예약 점유, 과거 여부에 따라 나중에 실제 예약 가능 목록에서 빠질 수 있다.
 def generate_slot_times(start_time: str, end_time: str) -> list[str]:
     """근무 구간을 30분 단위 슬롯 시작 시각 목록으로 쪼갠다.
 
@@ -176,6 +177,7 @@ def is_off_day(conn: sqlite3.Connection, doctor_id: int, day: str) -> bool:
     return row is not None
 
 
+# 주간 시간표의 반복 조건보다 날짜가 지정된 휴진 조건을 먼저 적용한다. 특정 날짜의 예외가 생겨도 같은 요일의 주간 일정 자체를 변경할 필요는 없다.
 def get_working_windows(conn: sqlite3.Connection, doctor_id: int, day: str) -> list[tuple[str, str]]:
     """그 날짜에 의사가 근무하는 구간 목록을 반환한다 (휴진이면 빈 목록).
 

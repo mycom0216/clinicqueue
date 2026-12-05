@@ -57,6 +57,7 @@ def no_show_stats(conn: sqlite3.Connection, group_by: str = "doctor",
 
     result = []
     for r in conn.execute(sql, params).fetchall():
+        # 노쇼율의 분모는 진료 완료와 노쇼만 더한다. 취소, 미래 예약, 접수 중인 예약까지 넣으면 아직 결과가 없거나 노쇼가 아닌 경우가 통계에 섞인다.
         total = r["completed"] + r["no_show"]
         rate = round(r["no_show"] / total * 100, 1) if total else 0.0
         if r["no_show"] >= min_no_show:

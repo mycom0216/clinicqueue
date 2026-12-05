@@ -63,6 +63,7 @@ def seed(conn: sqlite3.Connection, data_path: Path | None = None,
             "future_appointments": future}
 
 
+# 지나간 예약은 정상 서비스의 예약 생성 정책을 통과하지 못하므로, 통계 시연용 완료·노쇼 이력만 별도 데이터 생성기로 채운다.
 def _seed_past(conn, doctor_ids, patient_ids, prone_ids, now, rng) -> int:
     """과거 14일의 완료/노쇼 예약을 만든다. 반환: 생성 건수."""
     count = 0

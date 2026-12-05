@@ -65,6 +65,7 @@ def _check_slot_bookable(conn: sqlite3.Connection, doctor_id: int, day: str,
         raise SlotUnavailableError(f"{day} {slot_time} 은(는) 이미 지난 시간입니다.")
 
 
+# 의사의 슬롯이 비어 있어도 환자가 같은 시간에 다른 의사를 예약했을 수 있다. 기존 예약을 변경할 때는 바로 그 예약을 비교에서 제외한다.
 def _check_patient_conflict(conn: sqlite3.Connection, patient_id: int, day: str,
                             slot_time: str, exclude_appt_id: int | None = None) -> None:
     """같은 환자가 같은 날짜·시간에 다른 유효 예약을 갖고 있는지 확인한다.
@@ -83,6 +84,7 @@ def _check_patient_conflict(conn: sqlite3.Connection, patient_id: int, day: str,
         raise DuplicateBookingError("같은 시간에 이미 다른 진료 예약이 있습니다.")
 
 
+# 슬롯 확인은 사용자에게 구체적인 오류를 알려주는 사전 검사다. 결과를 읽은 뒤 다른 요청이 저장할 수 있으므로 중복 예약을 막는 최종 조건은 DB의 부분 유니크 인덱스에 둔다.
 def book(conn: sqlite3.Connection, patient_id: int, doctor_id: int, appt_date: str,
          slot_time: str, reason: str = "", now: datetime | None = None) -> int:
     """예약을 생성한다.
@@ -136,6 +138,7 @@ def cancel(conn: sqlite3.Connection, appt_id: int, reason: str = "",
         log_action(conn, appt_id, "CANCEL", appt["status"], APPT_CANCELLED, now)
 
 
+# 예약 변경은 새 ID를 발급하는 대신 기존 예약을 유지한다. 새로운 시간과 의사 기준으로 충돌을 검사하고 변경 이력에 시간과 상태를 남긴다.
 def reschedule(conn: sqlite3.Connection, appt_id: int, new_date: str, new_time: str,
                new_doctor_id: int | None = None, now: datetime | None = None) -> None:
     """예약 날짜/시간(필요하면 의사)을 변경한다.

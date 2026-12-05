@@ -23,6 +23,7 @@ def connect(db_path: str = "clinicqueue.db") -> sqlite3.Connection:
     # 컬럼을 row["name"] 처럼 이름으로 읽기 위한 설정
     conn.row_factory = sqlite3.Row
     # SQLite 는 기본적으로 외래키 검사를 하지 않으므로 연결마다 켜야 한다.
+    # SQLite는 연결별로 외래 키 검사를 켜야 한다. 앱에서 만드는 연결은 스키마를 쓰기 전에 검사하도록 설정한다.
     conn.execute("PRAGMA foreign_keys = ON")
     init_schema(conn)
     return conn

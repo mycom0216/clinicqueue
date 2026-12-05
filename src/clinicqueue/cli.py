@@ -127,6 +127,7 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+# CLI는 명령행의 값을 서비스 호출로 옮기고 결과를 표현한다. 대기 순서나 예약 조건을 이 화면에 다시 구현하면 다른 진입점의 판단과 달라질 수 있다.
 def _run(args: argparse.Namespace, conn) -> None:
     """파싱된 명령을 실행한다. 도메인 오류는 호출자(main)가 처리한다."""
     from datetime import datetime

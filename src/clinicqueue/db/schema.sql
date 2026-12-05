@@ -82,6 +82,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_appt_patient_slot
 CREATE INDEX IF NOT EXISTS idx_appt_date ON appointments (appt_date, status);
 
 -- 7) 당일 접수 대기표 (priority: 1=응급, 2=예약환자, 3=일반 당일접수)
+-- 예약 접수와 현장 접수는 같은 대기표 테이블을 쓰지만 현장 접수에는 예약 ID가 없다. 대기표와 예약의 상태는 서비스에서 함께 관리한다.
 CREATE TABLE IF NOT EXISTS queue_tickets (
     ticket_id  INTEGER PRIMARY KEY AUTOINCREMENT,
     queue_date TEXT NOT NULL,
@@ -108,6 +109,7 @@ CREATE INDEX IF NOT EXISTS idx_ticket_queue
     ON queue_tickets (doctor_id, queue_date, status, priority, arrived_at);
 
 -- 8) 예약 변경 이력 (감사 로그)
+-- 예약의 현재 상태는 appointments에서 조회하고, 변경 시각과 변경 전후 정보는 별도의 이력에 남긴다.
 CREATE TABLE IF NOT EXISTS appointment_logs (
     log_id    INTEGER PRIMARY KEY AUTOINCREMENT,
     appt_id   INTEGER NOT NULL REFERENCES appointments(appt_id),

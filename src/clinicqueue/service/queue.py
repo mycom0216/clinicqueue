@@ -82,6 +82,7 @@ def check_in(conn: sqlite3.Connection, appt_id: int, now: datetime | None = None
         raise InvalidStateError("예약 당일에만 접수할 수 있습니다.")
     _check_no_active_ticket(conn, appt["patient_id"], today)
 
+    # 예약 당일이라도 유예 시간을 넘긴 접수는 일반 우선순위다. 대기표 발급, 예약 상태 변경, 이력 쓰기는 모두 접수 한 번에 속하므로 함께 저장한다.
     late = now > slot_start(appt["appt_date"], appt["slot_time"]) + timedelta(minutes=NO_SHOW_GRACE_MIN)
     priority = PRIORITY_WALKIN if late else PRIORITY_APPOINTED
     with conn:
@@ -133,6 +134,7 @@ def list_queue(conn: sqlite3.Connection, doctor_id: int, day: str,
     return conn.execute(sql, (doctor_id, day, *statuses)).fetchall()
 
 
+# 대기 순서는 우선순위, 도착 시각, ID 순으로 결정한다. 현재의 선조회와 갱신만으로 여러 독립 DB 연결이 동시에 환자를 호출할 때까지 직렬화한다고 볼 수는 없다.
 def call_next(conn: sqlite3.Connection, doctor_id: int, now: datetime | None = None) -> sqlite3.Row:
     """다음 환자를 진료실로 호출한다 (우선순위 -> 도착순).
 
@@ -243,5 +245,6 @@ def estimate_wait(conn: sqlite3.Connection, ticket_id: int, now: datetime | None
     if current:
         elapsed = (now - parse_dt(current["called_at"])).total_seconds() / 60
         remaining = max(avg - elapsed, 0)  # 평균보다 오래 걸리는 중이면 0 으로 본다
+    # 앞에 있는 대기 인원에 평균 진료 시간을 곱하고, 이미 호출된 환자의 예상 남은 시간을 더한다. 계산 결과는 추정치이며 긴 진료나 새로운 우선 접수에 따라 달라진다.
     minutes = round(remaining + ahead * avg)
     return WaitEstimate(ticket_id, ahead + 1, ahead, minutes, avg, basis)

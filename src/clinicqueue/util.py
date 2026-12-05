@@ -75,6 +75,7 @@ def parse_dt(text: str) -> datetime:
     return datetime.strptime(text, DATETIME_FMT)
 
 
+# SQLite 저장용 날짜 문자열과 시각 문자열을 datetime 하나로 만든다. 단순 표시가 아니라 현재 시각과 예약 시각의 순서 또는 시간 차를 계산하는 데 쓴다.
 def slot_start(appt_date: str, slot_time: str) -> datetime:
     """예약 날짜 + 슬롯 시작 시각을 하나의 datetime 으로 합친다."""
     return datetime.strptime(f"{appt_date} {slot_time}", "%Y-%m-%d %H:%M")
