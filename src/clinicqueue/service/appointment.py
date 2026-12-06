@@ -139,6 +139,8 @@ def cancel(conn: sqlite3.Connection, appt_id: int, reason: str = "",
 
 
 # 예약 변경은 새 ID를 발급하는 대신 기존 예약을 유지한다. 새로운 시간과 의사 기준으로 충돌을 검사하고 변경 이력에 시간과 상태를 남긴다.
+# 예약 변경은 기존 건을 읽고 새 슬롯 및 환자 시간 충돌을 검사하는 작업입니다.
+# 변경이 거절되는 경우에도 기존 일정이 그대로 남는지를 테스트하면 단순 신규 예약과의 차이를 확인할 수 있습니다.
 def reschedule(conn: sqlite3.Connection, appt_id: int, new_date: str, new_time: str,
                new_doctor_id: int | None = None, now: datetime | None = None) -> None:
     """예약 날짜/시간(필요하면 의사)을 변경한다.
